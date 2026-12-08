@@ -20,7 +20,7 @@ PY=tmp/venv-tao/bin/python
 
 HTML 构建另用同一解释器执行 `-m pip install --require-hashes -r "$SKILL/scripts/requirements-publication.txt"`。Windows 使用 `python -m venv tmp/venv-tao` 创建环境，随后通过 `tmp/venv-tao/Scripts/python.exe` 安装依赖和调用脚本。
 
-命令只用你指定的 Python，不会自动创建、查找或切换环境，也不会把环境装到 `~/.local`、`~/Library/Application Support` 等个人目录。复制技能文件不会运行 pip。
+命令只用你指定的 Python，不会自动创建、查找或切换环境，也不会把环境装到 `~/.local`、`~/Library/Application Support` 等个人目录。
 
 ## 项目发现目录
 
