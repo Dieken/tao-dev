@@ -1,29 +1,29 @@
 # 文档管理入口
 
-先定位项目根、需要的知识及其现有权威来源，再选择查找、创建、更新、语义审查、校验、出版或退役。按需读取 [正文写法](document-content.md)、[出版](publication.md)、[本地化](localization.md) 与 [退役](retirement.md)；进度管理见 [持久计划](planning.md)。精确结构以同包 [注册表](../assets/document-profiles.json) 和模板为准，不另设一套结构规范。
+先找到项目根目录，弄清要查什么、哪个文档是依据，再决定是查找、编写、更新、审查、校验、出版还是退役。按需要查看 [正文写法](document-content.md)、[出版](publication.md)、[本地化](localization.md) 和 [退役](retirement.md)。跟踪进度见 [持久计划](planning.md)。结构以技能包里的 [注册表](../assets/document-profiles.json) 和模板为准，不另订一套。
 
 ## 选择与范围
 
-受管理文档采用规格（`spec`）、设计（`design`）、计划（`plan`）、任务（`tasks`）、决策（`decision`）、用户指南（`user-guide`）、运维手册（`runbook`）、术语表（`glossary`）、导航（`navigation`）九类。按信息职责选择，不要求按规格、设计、计划的顺序编写；小改动更新现有权威位置。README、技能指令和临时 Markdown 不自动变成受管理文档；审查与证据详情不设长期结构规范，不注册正式对象，也不纳入文档书籍。
+tao 管理九类文档：规格（`spec`）、设计（`design`）、计划（`plan`）、任务（`tasks`）、决策（`decision`）、用户指南（`user-guide`）、运维手册（`runbook`）、术语表（`glossary`）和导航（`navigation`）。按内容选文档，不必依次写规格、设计和计划。小改动直接更新作为依据的原文档。README、技能指令和临时 Markdown 不会自动纳入管理。审查详情和原始证据不另设正式格式、不分配 ID，也不收入文档书籍。
 
-读取单一文档格式：`python <skill>/scripts/read_profile.py plan --locale zh-Hans`。只读本次涉及的类型和语言。创建后替换全部模板变量，不用模板提示冒充项目结论。
+用 `python <skill>/scripts/read_profile.py plan --locale zh-Hans` 查看所需的格式和语言，例子查看的是中文计划。用模板创建文档后，填完所有模板变量，不把提示语留作项目结论。
 
-先检索已有定义、引用和相关材料；已知 ID 可用 `tao show <ID>` 定位。修改同一对象保留 ID，更新受影响的契约、任务、链接和导航；需求、决定和验收的修改须有真实依据。
+先查已有定义、引用和相关材料。知道 ID 时可用 `tao show <ID>` 定位。修改原对象时保留 ID，同时更新受影响的契约、任务、链接和导航。改变需求、决定或验收标准时要有依据。
 
 ## 文档归属
 
 | 内容 | 默认位置 |
 |---|---|
-| 用户可命名的能力、REQ/UC | `docs/product/<capability>.md` |
-| 系统或模块边界、接口、失败和取舍 | `docs/engineering/<module>.md` |
-| 跨变更的长期 ADR | `docs/engineering/decisions/<slug>.md` |
+| 用户能理解并说出名称的功能、REQ 或 UC | `docs/product/<capability>.md` |
+| 系统或模块的边界、接口、失败处理和取舍 | `docs/engineering/<module>.md` |
+| 不止一次改动会用到的长期技术决定（ADR） | `docs/engineering/decisions/<slug>.md` |
 | 一次变更的计划与任务、当前验证摘要 | `docs/plans/<yyyy-mm>/<yyyymmdd>-<slug>.md` |
 | 用户操作、运维、术语 | `docs/user/`、`docs/operations/`、`docs/glossary.md` |
 | 审查详情、执行日志、临时摘要 | `temporary`（默认 `tmp/tao`）或 CI 产物，不纳入文档书籍 |
 
-目录可按项目映射。规格描述承诺，设计说明实现依据，计划引用它们并表达本次差异，不复制长期正文；重要决定跨事项复用时才抽 ADR。`.tao/` 仅保存项目配置等必要本地工具数据，不维护开发阶段状态。
+项目可调整上述目录。规格写系统承诺，设计写实现依据，计划引用它们，只写这次做什么、不抄原文。重要决定要在多次工作中沿用时，才单独写 ADR。`.tao/` 只放项目配置和工具需要的本地数据，不记录开发阶段。
 
-日期与文件名中的短名称（slug）方便浏览，不是对象标识。新增文档加入现有 `toctree`，不根据物理目录另建一套导航。长期正文保留当前行为、理由、限制与有价值的依据；完成计划的知识归属见 [持久计划](planning.md#完成后的知识归属)，临时材料及结论见 [结果保存](planning.md#结果保存)。
+日期和文件名里的短名称（slug）方便查找，不是对象 ID。新文档加到已有 `toctree`，不按磁盘目录再建一份导航。长期文档保留当前行为、理由、限制和仍有用的依据。计划完成后该把哪些内容留在哪，见 [持久计划](planning.md#完成后的知识归属)；临时材料和结论见 [结果保存](planning.md#结果保存)。
 
 ## 元数据与结构
 
@@ -31,7 +31,7 @@
 
 基础必填字段为 `schema`、`id`、`title`、`locale`、`status`。不维护 `created`／`updated`：编辑时间不能说明知识仍有效或任务已有进展；确有业务意义的生效日期、观察时间写入相应正文。退役记录使用 `retired_on` 标识具体事件。检查的输入、执行时间与限制按 [结果保存](planning.md#结果保存) 记录，不另设正式证据元数据。
 
-条目使用 MyST `req`／`uc`／`adr` 块；任务使用扁平复选框与 TASK ID、`verify`，可选 `relates`、`depends_on`、`evidence`；任务语义见 [持久计划](planning.md)。`accepted` 等元数据只能反映真实决定，不能由格式校验自动设置。
+条目用 MyST `req`、`uc`、`adr` 块。任务用不嵌套的复选框，写 TASK ID 和 `verify`；`relates`、`depends_on`、`evidence` 按需要填写，见 [持久计划](planning.md)。`accepted` 等状态要如实记录决定，不能因为格式校验通过就自动设置。
 
 ## 标识与关系
 
@@ -41,6 +41,6 @@ ID 为 `TYPE_YYYYMMDD_16位随机串`，采用现有安全随机分配器；类�
 
 ## 检查与保存
 
-源文档结构与关系校验见 [文档校验](tools.md#文档校验)，内容判断见 [文档语义审查](review.md)。结构有效不代表语义正确、实现完成或交付获认可。
+用 [文档校验](tools.md#文档校验) 检查源文档结构和引用关系，用 [语义审查](review.md) 判断内容。格式合格不等于内容正确、实现已经完成或交付已经验收。
 
-正式文档退役先更新引用和导航，保留必要追溯，不能删除无关知识。
+退役正式文档前，更新引用和导航，留下查找原记录所需的信息，不删除无关材料。
