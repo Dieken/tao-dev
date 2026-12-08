@@ -21,4 +21,5 @@ status: draft
 :titlesonly:
 
 2026-11/index.md
+2026-12/index.md
 ```

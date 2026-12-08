@@ -14,6 +14,7 @@ change: "{{CHG_ID}}"
 <!-- tao:section scope -->
 ## {{heading.scope}}
 
+<!-- State what is in and out of scope when the boundary affects acceptance. -->
 {{SCOPE}}
 
 <!-- tao:section references -->
@@ -29,6 +30,7 @@ change: "{{CHG_ID}}"
 <!-- tao:section tasks -->
 ## {{heading.tasks}}
 
+<!-- Describe verifiable results. Add dependencies only when they actually block work. -->
 - [ ] `{{TASK_ID}}` {{TASK_TITLE}}
   - verify: {{TASK_VERIFY}}
 
