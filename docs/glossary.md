@@ -13,7 +13,7 @@ status: draft
 <!-- tao:section terms -->
 ## 术语与类型
 
-标识符、对象同一性、规格、设计、证据与审查等概念统一见 [tao 术语](../skills/tao-dev/references/glossary.md)。
+何时保留同一 ID、规格与设计如何区分、什么记录可以作为证据，见 [tao 术语](../skills/tao-dev/references/glossary.md)。
 
 ```{term} 自举
 :english: Self-hosting
