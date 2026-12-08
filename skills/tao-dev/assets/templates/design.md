@@ -4,7 +4,6 @@ id: "{{DOC_ID}}"
 title: "{{TITLE}}"
 locale: "{{LOCALE}}"
 status: draft
-# Optionally link spec_docs: [<spec DOC ID>].
 ---
 
 # {{TITLE}}
@@ -18,23 +17,3 @@ status: draft
 ## {{heading.architecture}}
 
 {{ARCHITECTURE}}
-
-<!-- tao:section contracts -->
-## {{heading.contracts}}
-
-{{CONTRACTS}}
-
-<!-- tao:section invariants -->
-## {{heading.invariants}}
-
-{{INVARIANTS}}
-
-<!-- tao:section errors -->
-## {{heading.errors}}
-
-{{ERRORS}}
-
-<!-- tao:section verification -->
-## {{heading.verification}}
-
-{{VERIFICATION}}

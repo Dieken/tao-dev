@@ -8,11 +8,6 @@ status: draft
 
 # {{TITLE}}
 
-<!-- tao:section overview -->
-## {{heading.overview}}
-
-{{OVERVIEW}}
-
 <!-- tao:section contents -->
 ## {{heading.contents}}
 

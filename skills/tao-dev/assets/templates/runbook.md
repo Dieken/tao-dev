@@ -8,27 +8,7 @@ status: draft
 
 # {{TITLE}}
 
-<!-- tao:section scope -->
-## {{heading.scope}}
-
-{{SCOPE}}
-
-<!-- tao:section prerequisites -->
-## {{heading.prerequisites}}
-
-{{PREREQUISITES}}
-
 <!-- tao:section steps -->
 ## {{heading.steps}}
 
 {{STEPS}}
-
-<!-- tao:section verification -->
-## {{heading.verification}}
-
-{{VERIFICATION}}
-
-<!-- tao:section recovery -->
-## {{heading.recovery}}
-
-{{RECOVERY}}

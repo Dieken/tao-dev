@@ -13,11 +13,6 @@ status: draft
 
 {{SCOPE}}
 
-<!-- tao:section terms -->
-## {{heading.terms}}
-
-{{TERMS}}
-
 <!-- tao:section requirements -->
 ## {{heading.requirements}}
 
@@ -33,26 +28,3 @@ status: draft
 <!-- tao:field source -->
 **{{label.source}}:** {{REQ_SOURCE}}
 ```
-
-<!-- tao:section cases -->
-## {{heading.cases}}
-
-```{uc} {{UC_TITLE}}
-:id: {{UC_ID}}
-:status: proposed
-:verifies: {{REQ_ID}}
-
-<!-- tao:field given -->
-**{{label.given}}:** {{UC_GIVEN}}
-
-<!-- tao:field when -->
-**{{label.when}}:** {{UC_WHEN}}
-
-<!-- tao:field then -->
-**{{label.then}}:** {{UC_THEN}}
-```
-
-<!-- tao:section questions -->
-## {{heading.questions}}
-
-{{QUESTIONS}}

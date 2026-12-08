@@ -25,7 +25,7 @@
 
 只创建实际内容所需层级；只有一篇的小书可从书入口直接列章。按读者的任务安排阅读顺序，例如先列用户指南和运维手册，再列产品、工程、术语和交付记录。运维正文采用运维手册格式（`runbook`），归入 `operations`。计划无出版附件时直接列入月份目录；有附件时由同名目录的 `index.md` 组织计划和附件，月份目录只列该事项入口。
 
-使用 [导航模板](../assets/templates/navigation.md)：`overview` 写读者与范围，`contents` 恰有一个顶层 `toctree`，使用 `:maxdepth: 2` 和 `:titlesonly:`。条目按阅读顺序逐行写相对当前目录页的 Markdown 源路径，包含 `.md`；不写外链、片段、`glob`、`self` 或额外显示标题。显示标题取目标文档。
+使用 [导航模板](../assets/templates/navigation.md)：`contents` 恰有一个顶层 `toctree`，使用 `:maxdepth: 2` 和 `:titlesonly:`。按阅读顺序逐行写相对当前目录页的 Markdown 源路径，包含 `.md`；不写外链、片段、`glob`、`self` 或额外显示标题。标题取自目标文档。需要介绍读者或范围时再加 `overview`。
 
 每页在主目录只出现一次，都能从书籍首页找到。目录不得循环引用，也不能指向重复目标。其他主题用普通链接或 ID 引用。草稿、模板和不出版的资料要明确排除，不能用全局 `orphan` 掩盖漏加目录的页面。上下级关系和顺序只在 `toctree` 里维护，不另存 `part`、`chapter`、`parent`、`order` 或另一份 `SUMMARY` 清单。
 

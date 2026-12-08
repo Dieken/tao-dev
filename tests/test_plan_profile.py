@@ -1,5 +1,6 @@
 """Plans use the user-facing name while retaining change identities."""
 from taolib.cli import dispatch, arguments
+from taolib.documents import validate
 from taolib.project import Project
 
 
@@ -12,5 +13,17 @@ def test_new_plan_uses_configured_plans_directory(tmp_path):
     path = tmp_path / report['outputs']['path']
     assert path.relative_to(tmp_path).parts[:2] == ('planning', 'changes')
     assert not (tmp_path / 'docs/plans').exists()
-    assert 'schema: tao.project.plan/v0.1' in path.read_text(encoding='utf-8')
-    assert report['outputs']['ids']['CHG_ID'].startswith('CHG_')
+    ids = report['outputs']['ids']
+    fields = {'TITLE': 'Invoice filtering', 'SCOPE': 'Filter invoices by customer.',
+              'TASK_TITLE': "Show only the selected customer's invoices",
+              'TASK_VERIFY': "Select one customer; no other customer's invoice appears."}
+    source = path.read_text(encoding='utf-8')
+    for key, value in fields.items():
+        source = source.replace('{{' + key + '}}', value)
+    path.write_text(source, encoding='utf-8')
+    result = validate(tmp_path, [path])
+    assert result.valid, result.to_dict()
+    plan = result.documents[report['outputs']['path']]
+    assert plan.metadata['id'] == ids['DOC_ID']
+    assert plan.metadata['change'] == ids['CHG_ID']
+    assert plan.tasks == [ids['TASK_ID']]

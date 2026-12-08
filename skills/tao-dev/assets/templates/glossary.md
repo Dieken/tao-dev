@@ -15,8 +15,3 @@ status: draft
 
 {{DEFINITION}}
 ```
-
-<!-- tao:section abbreviations -->
-## {{heading.abbreviations}}
-
-{{ABBREVIATIONS}}

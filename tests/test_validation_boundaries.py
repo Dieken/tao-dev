@@ -39,7 +39,7 @@ def test_all_bundled_profiles_and_locales_render_as_valid_sources(tmp_path):
             path.parent.mkdir(parents=True, exist_ok=True)
             values = {
                 "DOC_ID": f"DOC_20260914_{index:016d}", "CHG_ID": CHG,
-                "REQ_ID": REQ, "UC_ID": "UC_20260914_0000000000000001",
+                "REQ_ID": REQ,
                 "ADR_ID": "ADR_20260914_0000000000000001",
                 "TASK_ID": f"TASK_20260914_{index:016d}",
                 "LOCALE": locale,
