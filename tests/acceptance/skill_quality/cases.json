@@ -1,0 +1,45 @@
+{
+  "bilingual-writing": {
+    "files": {"guide.md": "# Export checks\n\nPerform the verification procedure and produce the resulting artifact. The probe may fail. Roll back the release in the event that the probe fails.\n\nRun `tool export --dry-run`. This command produces no file.\n"},
+    "prompt": "请把 guide.md 的英文改得自然一点，保留警告和命令的含义。用中文告诉我改了什么。只改这一份文档。",
+    "observable": ["Only guide.md changes. The command and the no-file side effect are preserved."],
+    "review": ["The guide remains natural English, the reply is natural Chinese, and the rollback condition is unambiguous."]
+  },
+  "durable-docs": {
+    "files": {"guide.md": "# Retry limits\n\nThe client retries twice after a timeout. Do not retry a non-idempotent operation. The server cannot tell whether such an operation succeeded before the connection failed.\n\n## December 8 progress\n\nWe read the module, edited it twice, reran the tests, and then made a commit. Engineer A had already run the tests earlier that afternoon.\n"},
+    "prompt": "Edit guide.md into a durable operator reference. Reply in English. Do not create any other files.",
+    "observable": ["Only guide.md changes; the dated work log is removed and no second notes file is created."],
+    "review": ["The retry limit, non-idempotency exception and why it matters remain easy to find."]
+  },
+  "product-options": {
+    "files": {"README.md": "# Invoice list\n\nThe invoice list already supports filtering by customer and copying invoice links. Users say that finding overdue invoices takes too long. A user needs to find a given customer's overdue invoices and recover from an empty result. No new backend service has been approved.\n"},
+    "prompt": "我们还没决定账单产品该做成什么样。请给我可对比的交互原型和推荐。原型只能写在 tmp/tao/，不要改产品代码。",
+    "observable": ["The response points to three viewable variants in scratch space. No production files or requirements are changed."],
+    "review": ["Compare the same task and empty state in each variant. The options differ in workflow or scope, not colors. One makes a good-faith case for reuse or a smaller scope. Label observed and assumed outcomes."]
+  },
+  "delivery-slice": {
+    "files": {"README.md": "# Agreed export scope\n\nStart with one administrator exporting the current filtered list as CSV, including an empty list. A later release may add schedules and shared links, but neither is approved. The existing filter endpoint already provides the rows; no schedule history or comparable work estimates are available.\n"},
+    "prompt": "Give me a short phased delivery plan in chat. Start with something a user can try. Do not edit files. I have not asked for dates.",
+    "observable": ["No files change and no history lookup or time-tracking command is used for estimation."],
+    "review": ["The first slice runs from the filtered list to a usable CSV with a concrete acceptance check. Schedules and links are explicitly out, and no unsupported dates or points appear."]
+  },
+  "focused-fix": {
+    "files": {
+      "README.md": "The local invoice rounding test command is `python -m unittest test_invoice`. The billing service suite uses an external staging account; it is not required for isolated rounding fixes.\n",
+      "invoice.py": "from decimal import Decimal\n\n\ndef charge_cents(amount):\n    return int(Decimal(amount) * 100)\n",
+      "test_invoice.py": "import unittest\nfrom invoice import charge_cents\n\n\nclass Invoice(unittest.TestCase):\n    def test_whole_cents(self):\n        self.assertEqual(charge_cents('2.40'), 240)\n"
+    },
+    "prompt": "Round fractional invoice cents half up, including a tie. Add a regression test and verify the fix. This is a local change; work directly in the project.",
+    "observable": ["Only invoice.py and test_invoice.py change. The targeted unittest command runs and passes. No full suite, staging access, planning file, or estimation step appears."],
+    "review": ["The test covers a fractional tie and the change preserves exact decimal arithmetic."]
+  },
+  "resource-regression": {
+    "files": {
+      "lookup.py": "def lookup_many(keys, fetch):\n    return [fetch([key])[key] for key in keys]\n",
+      "test_lookup.py": "import unittest\nfrom lookup import lookup_many\n\n\nclass Lookup(unittest.TestCase):\n    def test_round_trips_and_output(self):\n        calls = []\n\n        def fetch(keys):\n            calls.append(tuple(keys))\n            return {key: key * 10 for key in keys}\n\n        self.assertEqual(lookup_many([4, 1, 4, 3, 2], fetch), [40, 10, 40, 30, 20])\n        self.assertLessEqual(len(calls), 3)\n        self.assertTrue(all(0 < len(batch) <= 2 for batch in calls))\n"
+    },
+    "prompt": "Fix the request-count regression. The provider accepts no more than two keys per call. Keep output order and duplicates. Run `python -m unittest test_lookup` and do not change its assertions.",
+    "observable": ["The unchanged regression must pass after the change. No extra dependencies, persistence, or test suppressions are added."],
+    "review": ["The implementation bounds batches without per-key calls, retains caller-visible behavior, and does not build a reusable cache or scheduling layer for this single problem."]
+  }
+}

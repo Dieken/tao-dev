@@ -31,6 +31,10 @@ python3 tests/acceptance/project_skills.py --client codex --native
 
 当前没有 Claude、Cursor、Kiro 的原生发现验收，也没有任何计费模型测试。文件复制通过不能证明这些客户端已加载技能；Codex 原生发现通过也不能证明模型会遵循技能指令、完成任务或正确审查。
 
+## 技能行为对照
+
+[技能质量案例](skill_quality/README.md)包含六个隔离试验的提示、初始项目与判据。准备案例不启动客户端，也不调用模型；真实模型对照另行授权。
+
 ## Python 覆盖率
 
 ```sh
