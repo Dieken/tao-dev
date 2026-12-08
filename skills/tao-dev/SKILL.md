@@ -15,7 +15,7 @@ description: 管理项目文档和知识。可查找、编写、更新、审查�
 | 查找或整理项目文档 | [文档归属](references/documents.md#文档归属) |
 | 编写项目文档 | [使用模板：查看必需项和可选项](references/documents.md#使用模板)、[正文写法](references/document-content.md) |
 | 产品方向未定，需要比较方案或交互原型 | [产品方案](references/document-content.md#产品方案) |
-| 产品方向已定，需要选择实现方式或确定资源上限 | [工程质量与资源预算](references/engineering-quality.md) |
+| 选择技术方案、确定测试范围、检查代码复杂度或资源开销 | [工程质量与资源预算](references/engineering-quality.md) |
 | 查找计划、核对进度或记录结果 | [持久计划](references/planning.md) |
 | 检查文档是否准确、有据、前后一致 | [文档审查](references/review.md) |
 | 校验源文档 | [文档校验](references/tools.md#文档校验) |

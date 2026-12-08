@@ -38,9 +38,11 @@
 
 **Acceptance example:** Export 10,000 rows with the project's exporter. Check the content and order, a limit of 1,000 rows per read, and a limit of 10 nonempty reads. A single read minimizes calls but exceeds the batch limit. Allow one final empty read if it signals the end. These checks do not establish a peak memory bound.
 
-## 检查越靠前，范围越小
+## 按改动选择测试范围
 
-改动后先检查改到的代码和调用方；完成任务时再跑验收检查；合并前由项目 CI 按风险跑回归测试。如果改了锁文件、共享配置、公共接口约定，或用依赖关系也选不准测试，就扩大范围。没选中测试不算通过。复用已有的依赖缓存、编译缓存和覆盖率报告。只有在优化构建或检查耗时时，才在相同负载下比较串行、限制并行数和分片运行。缓存测试结果时，缓存键要包含相关源码、依赖、工具链和环境。说明检查范围、选择理由和未查项；原始结果按[持久计划](planning.md#结果保存)保存。
+从改到的代码和受影响的调用方选择测试。锁文件、共享配置或公共接口有改动，或依赖关系不足以确定影响范围时，扩大检查。没选中测试不算通过。何时运行定向测试、验收检查和回归测试，由项目决定。
+
+复用已有的依赖缓存、编译缓存和覆盖率报告。只有在优化构建或检查耗时时，才在相同负载下比较串行、限制并行数和分片运行。缓存测试结果时，缓存键得区分会影响结果的源码、依赖、工具链和环境。说明检查范围、选择理由和未查项；原始结果按[持久计划](planning.md#结果保存)保存。
 
 ## 检查能否拦住不合格的改动
 

@@ -21,7 +21,7 @@ Use the active voice when the source names the actor. Keep distinctions such as 
 | Avoid | Prefer |
 |---|---|
 | A check of the configuration defaults is performed by the importer. | The importer checks the configuration defaults. |
-| A retry is permitted, but not required, after a timeout. | After a timeout, you may retry. |
+| A retry is permitted, but not required, after a timeout. | After a timeout, a retry is optional. |
 | The targeted tests were run successfully. No run of the full regression suite was performed. | The targeted tests passed. The full regression suite was not run. |
 
 ## 内容取舍 / What to keep
