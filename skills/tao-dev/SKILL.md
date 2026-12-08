@@ -13,6 +13,7 @@ description: 项目文档与知识管理技能；用于查找、创建、更新�
 |---|---|
 | 编写或审查会话回复、中文或英文正文 | [写作与内容取舍](references/writing.md) |
 | 创建、更新、查找或组织长期知识 | [文档规程](references/documents.md)、对应文档格式的模板与 [正文写法](references/document-content.md) |
+| 比较技术方案、约定工程质量或资源预算 | [工程质量与资源预算](references/engineering-quality.md) |
 | 记录、读取、核对和回写项目进度与结果 | [持久计划](references/planning.md) |
 | 审查文档的语义、依据与一致性 | [文档审查](references/review.md) |
 | 校验源文档 | [文档校验](references/tools.md#文档校验) |

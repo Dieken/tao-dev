@@ -49,3 +49,5 @@
 4. 忽略临时产物，用 `tao verify` 校验受管理文档；需要出版时另行调用 `tao docs build`。
 
 `.tao/config.toml` 只管理文档、语言、出版及项目内路径；`verification` 配置表不受支持，会明确拒绝。测试、代码静态检查、类型检查、构建及其超时、缓存和报告由项目的 `justfile`、`Makefile`、`package.json` 或 CI 管理，tao 不发现、调度、缓存这些命令或安装业务依赖。
+
+工程工具的选择、分层检查及门禁验收见 [工程质量与资源预算](engineering-quality.md)；这类检查的输入和执行配置不交给 `tao verify`。
