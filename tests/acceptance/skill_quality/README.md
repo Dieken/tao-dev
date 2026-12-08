@@ -1,16 +1,19 @@
 # 技能行为试验
 
-`cases.json` 的六个案例分别检查双语写作、知识取舍、产品备选、交付切分、局部选测和资源回归。每项给出初始文件、用户提示，以及可从文件或工具事件判定的结果和需要人工复核的内容。案例不分发，不依赖外部技能。
+`cases.json` 的七个案例分别检查双语写作、知识取舍、产品备选、技术取舍、交付切分、局部选测和资源回归。每项给出初始文件、用户提示，以及可从文件或工具事件判定的结果和需要人工复核的内容。案例不分发，不依赖外部技能。
 
 ## 准备
 
-从仓库根目录运行，指定不存在的项目目录：
+从仓库根目录运行。先在源码仓库外创建临时目录，再指定一个不存在的子目录作为试验项目：
 
 ```sh
-python3 tests/acceptance/skill_quality/prepare.py focused-fix tmp/tao/eval-focused-a
+trial=$(mktemp -d /tmp/tao-skill-quality.XXXXXXXX)
+python3 tests/acceptance/skill_quality/prepare.py focused-fix "$trial/project"
 ```
 
-命令只写初始项目、打印原始提示，不安装技能、不调用客户端或模型。`--help` 列出所有案名。评审者从 `cases.json` 读判据，不把判据作为额外任务提示。需要证据时保存在被测项目之外的临时目录；不要把判据、其他组的输出或基线版本历史放入被测项目。
+命令只写初始文件并打印原始提示，不安装技能、不调用客户端或模型。`--help` 列出所有案名。只在新项目内开始被测会话；只提供原始提示，不向被测者提供 `cases.json`、判据、源码仓库或其他组的输出。评审者在项目外读取判据并保管证据。
+
+如果用 Git 记录差异，在准备完成、复制技能之前，用 `git -C "$trial/project" init` 独立建库。初始提交只含该案例的初始文件，不克隆或关联源码仓库，不带入其他历史。需要指定提交身份时，为该次提交传入 `git -c user.name=Evaluator -c user.email=evaluator@example.invalid` 的身份参数，不修改全局 Git 或客户端配置。保留所需证据后，删除本次创建的临时目录。
 
 ## 比较
 
