@@ -17,9 +17,9 @@
 
 ## 使用模板
 
-运行 `python <skill>/scripts/read_profile.py plan --locale zh-Hans` 查看中文计划的结构和模板；把 `plan` 和 `zh-Hans` 换成所需类型和语言。必需章节、字段及允许的关系以[注册表](../assets/document-profiles.json)为准。
+新建文档时，按文档类型和语言查看格式，例如 `python <skill>/scripts/read_profile.py runbook --locale zh-Hans`。输出中的 `template` 只是起点：`profile.sections` 列出该类型的章节，`profile.required_sections` 标出必需章节；元数据字段见 `base_metadata` 和 `profile.metadata`。有任务时，`tasks.fields` 和 `tasks.required_fields` 分别列出支持的字段和必填字段。不能运行脚本时，直接查[注册表](../assets/document-profiles.json)中对应的 `profiles` 条目和相关字段定义。只改措辞不必重查格式。
 
-模板只给出最小结构。按内容增减可选章节：需要写验收场景时，在规格的 `cases` 章节加入 [UC 片段](../assets/templates/uc-block.md)；有实际验证结果时，在计划中添加 `verification`，见[结果保存](planning.md#结果保存)。先删去无用的可选章节，再填完保留的 `{{变量}}`。可翻译标题和显示标签，不翻译 `tao:section` 和 `tao:field` 标记中的键。条目示例见[正文写法](document-content.md)。
+按已有事实选用可选项。例如，运维手册有已知的回滚条件和步骤，就写入 `recovery`；没有相关内容，不建空章节。填完保留的 `{{变量}}`。标题和显示标签可以翻译，`tao:section` 和 `tao:field` 标记中的键不翻译。条目示例见[正文写法](document-content.md)。
 
 ## 标识与关系
 

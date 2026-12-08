@@ -12,7 +12,8 @@ description: 管理项目文档和知识。可查找、编写、更新、审查�
 | 当前需要 | 参考 |
 |---|---|
 | 写回复或撰写、修改中英文文档 | [写作与内容取舍](references/writing.md) |
-| 查找、编写或整理项目文档 | [文档规程](references/documents.md)、对应文档格式的模板与 [正文写法](references/document-content.md) |
+| 查找或整理项目文档 | [文档归属](references/documents.md#文档归属) |
+| 编写项目文档 | [使用模板：查看必需项和可选项](references/documents.md#使用模板)、[正文写法](references/document-content.md) |
 | 产品方向未定，需要比较方案或交互原型 | [产品方案](references/document-content.md#产品方案) |
 | 产品方向已定，需要选择实现方式或确定资源上限 | [工程质量与资源预算](references/engineering-quality.md) |
 | 查找计划、核对进度或记录结果 | [持久计划](references/planning.md) |
