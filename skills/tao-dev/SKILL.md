@@ -5,7 +5,7 @@ description: 管理项目文档和知识。可查找、编写、更新、审查�
 
 # tao-dev · 项目文档与知识管理
 
-用结构化文档记录项目知识及其依据，用保存在仓库里的计划和任务延续工作，换会话或客户端也能接上。tao 管理文档和项目记录，不安排智能体怎样开发、审查代码或推进会话。
+项目文档记录当前约定及其依据。计划和任务保存在仓库，便于跨会话继续工作。tao 管理这些记录，不规定开发流程。
 
 ## 按需读取
 
@@ -13,7 +13,8 @@ description: 管理项目文档和知识。可查找、编写、更新、审查�
 |---|---|
 | 写回复或撰写、修改中英文文档 | [写作与内容取舍](references/writing.md) |
 | 查找、编写或整理项目文档 | [文档规程](references/documents.md)、对应文档格式的模板与 [正文写法](references/document-content.md) |
-| 比较技术方案或确定质量要求和资源上限 | [工程质量与资源预算](references/engineering-quality.md) |
+| 产品方向未定，需要比较方案或交互原型 | [产品方案](references/document-content.md#产品方案) |
+| 产品方向已定，需要选择实现方式或确定资源上限 | [工程质量与资源预算](references/engineering-quality.md) |
 | 查找计划、核对进度或记录结果 | [持久计划](references/planning.md) |
 | 检查文档是否准确、有据、前后一致 | [文档审查](references/review.md) |
 | 校验源文档 | [文档校验](references/tools.md#文档校验) |
@@ -21,4 +22,4 @@ description: 管理项目文档和知识。可查找、编写、更新、审查�
 | 使用命令、配置项目或准备运行环境 | [工具入口](references/tools.md)、[运行环境](references/runtime.md) |
 | 术语有歧义 | [术语](references/glossary.md) 与项目定义 |
 
-链接按所在文件的路径解析，所需资料都在技能包里。阅读技能不用安装 Python 依赖，也不用修改个人配置。
+阅读技能不需要安装 Python 依赖，也不用修改个人配置。
