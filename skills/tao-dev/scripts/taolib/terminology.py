@@ -2,11 +2,70 @@
 import re
 from collections import defaultdict
 
+from markdown_it.rules_inline import backtick, image, link
 from tao_messages import Message
 
 from .model import Diagnostic
 
 RULE = 'TAO-TERM-001'
+MYST_TARGET = re.compile(r'\([^\s()]+\)=')
+_HTML_EXCLUSION = re.compile(r'<(/?)(a|blockquote|cite|code|kbd|pre|q|samp|script|style)(?=[\s/>])', re.IGNORECASE)
+
+
+def track_source_breaks(md):
+    """Keep line counts that Markdown discards when normalizing spans."""
+    def mapped(rule):
+        def parse(state, silent):
+            start, before = state.pos, len(state.tokens)
+            matched = rule(state, silent)
+            if not silent and len(state.tokens) > before:
+                # A link's closing token accounts for its label and destination;
+                # the prose walker skips the intervening tokens.
+                state.tokens[-1].meta['source_breaks'] = state.src.count('\n', start, state.pos)
+            return matched
+        return parse
+
+    for name, rule in (('backticks', backtick), ('link', link), ('image', image)):
+        md.inline.ruler.at(name, mapped(rule))
+
+
+def _inline_prose(parts, line):
+    text = []
+    hidden = []
+    linked = False
+    for part in parts:
+        kind = part.type
+        if kind == 'link_close':
+            linked = False
+        elif linked:
+            continue
+        elif kind == 'link_open':
+            linked = True
+        elif kind == 'text':
+            if not hidden:
+                text.append(part.content)
+            continue
+        elif kind in ('em_open', 'em_close', 'strong_open', 'strong_close'):
+            continue
+
+        if text:
+            yield line, ''.join(text)
+            text.clear()
+        if kind in ('softbreak', 'hardbreak'):
+            line += 1
+        elif kind == 'html_inline':
+            line += part.content.count('\n')
+            tag = _HTML_EXCLUSION.match(part.content)
+            if tag and not part.content.endswith('/>'):
+                name = tag[2].lower()
+                if not tag[1]:
+                    hidden.append(name)
+                elif hidden and hidden[-1] == name:
+                    hidden.pop()
+        else:
+            line += part.meta.get('source_breaks', 0)
+    if text:
+        yield line, ''.join(text)
 
 
 def prose_blocks(tokens, offset):
@@ -24,22 +83,16 @@ def prose_blocks(tokens, offset):
             row = None
         if quotes or token.type != 'inline' or not (location := token.map or row):
             continue
-        parts = token.children or []
-        if any(part.type == 'html_inline' for part in parts):
-            continue  # Raw inline HTML can wrap code or quotations.
-        start = line = offset + location[0] + 1
-        mapped = token.content.count('\n') == sum(
-            part.type in ('softbreak', 'hardbreak') for part in parts)
-        linked = False
-        for part in parts:
-            if part.type in ('softbreak', 'hardbreak'):
-                line += 1
-            elif part.type == 'link_open':
-                linked = True
-            elif part.type == 'link_close':
-                linked = False
-            elif part.type == 'text' and not linked:
-                yield line if mapped else start, part.content
+        line = offset + location[0] + 1
+        blocks = _inline_prose(token.children or (), line)
+        if ')=' not in token.content:
+            yield from blocks
+            continue
+        # CommonMark can group a MyST target and its following prose into one
+        # paragraph. Check the source line, not its rendered or escaped text.
+        targets = {n for n, source in enumerate(token.content.split('\n'), line)
+                   if MYST_TARGET.fullmatch(source.strip())}
+        yield from ((n, text) for n, text in blocks if n not in targets)
 
 
 # Han characters can touch either another Han phrase or a Latin word in prose.

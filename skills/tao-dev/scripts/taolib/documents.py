@@ -64,6 +64,8 @@ class Validator:
         self.bare_id = re.compile(r"(?<![A-Za-z0-9_])" + self.registry["id"]["pattern"].removeprefix("^").removesuffix("$") + r"(?![A-Za-z0-9_])")
         self.result = Result()
         self.md = parser()
+        if check_terms:
+            self.md.use(terminology.track_source_breaks)
         self.file_links = []
         self.deleted_paths = set()
         self.prose = defaultdict(list) if check_terms else None
@@ -200,7 +202,7 @@ class Validator:
             line = offset + token.map[0] + 1
             if PLACEHOLDER.search(token.content):
                 self.error("TAO-ENTITY-001", path, line, "Unfilled template placeholder.")
-            if re.fullmatch(r"\([^\s()]+\)=", token.content):
+            if terminology.MYST_TARGET.fullmatch(token.content):
                 continue  # MyST explicit targets are syntax, not prose citations.
             linked = False
             for child in token.children or []:
