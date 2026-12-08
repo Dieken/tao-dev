@@ -124,7 +124,7 @@
   "The expected configuration no longer exists.": "预期的配置已不存在。",
   "A controlled term requires a definition.": "受控术语必须有定义。",
   "A controlled term requires a preferred name.": "受控术语必须有首选名称。",
-  "Avoided terms must be distinct nonempty strings excluding the preferred name.": "avoid 必须是非空 JSON 字符串数组。去除首尾空白后，各项不能为空；忽略大小写比较时，各项不能重复，也不能等于首选名称。",
+  "Avoided terms must be distinct nonempty strings excluding the preferred name.": "不建议使用的词必须是非空字符串，不能重复，也不能与首选名称相同。",
   "Controlled terms belong in the glossary terms section.": "受控术语必须位于 glossary 文档的 terms 章节。",
   "Define a preferred term only once per scope.": "同一范围内只能定义一次相同的首选术语。",
   "Term options must be known, distinct and nonempty.": "请使用支持的术语选项，选项不能重复，值不能为空。",
