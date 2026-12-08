@@ -51,6 +51,22 @@ def test_docs_verify_is_not_delivery_certification(tmp_path):
     assert report["outputs"]["documents"]["valid"]
 
 
+def test_text_term_warning_locates_the_usage_and_glossary_entry(tmp_path):
+    from test_glossary import glossary
+
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    source = glossary('```{term} identifier\n:avoid: ["handle"]\n\nA unique key.\n```')
+    source = source.replace("None.", "Use a handle.")
+    (docs / "terms.md").write_text(source, encoding="utf-8")
+    completed = run(tmp_path, "verify", "--check-terms", "--format", "text")
+    usage = source.splitlines().index("Use a handle.") + 1
+    entry = source.splitlines().index("```{term} identifier") + 1
+    assert completed.returncode == 0, completed.stderr
+    assert f"docs/terms.md:{usage}: TAO-TERM-001:" in completed.stdout
+    assert f"docs/terms.md:{entry}\n" in completed.stdout
+
+
 def test_docs_verify_reports_counts_without_full_index(tmp_path):
     project(tmp_path)
     completed = run(tmp_path, "verify")

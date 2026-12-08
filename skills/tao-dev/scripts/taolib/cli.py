@@ -15,6 +15,7 @@ from .documents import ASSETS, validate
 from .identifiers import new_id, new_ids
 from .project import (ConfigurationError, ConflictError, Project, contained,
                       create_file, mutation_lock, relative_pattern, select_plans)
+from .terminology import RULE as TERM_RULE
 from tao_messages import configured_locale, diagnostic, valid_locale, Message
 
 
@@ -362,6 +363,11 @@ def main(argv=None):
     else:
         print(f"tao {args.command}: {report['status']}")
         for item in report["diagnostics"]:
-            print(f"{item['rule_id']}: {item['message']}")
+            message = f"{item['rule_id']}: {item['message']}"
+            if item['rule_id'] == TERM_RULE:
+                message = f"{item['path']}:{item['line']}: {message}"
+                for location in item['related_locations']:
+                    message += f"\n  {location['path']}:{location['line']}"
+            print(message)
         print(json.dumps(report["outputs"], ensure_ascii=False, indent=2))
     return code
