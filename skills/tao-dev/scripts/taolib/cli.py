@@ -63,6 +63,8 @@ def arguments(argv):
     verify_command = commands.add_parser("verify", parents=[common])
     verify_command.add_argument("--baseline", type=Path,
                                 help="Project-relative versioned JSON ID baseline.")
+    verify_command.add_argument("--check-terms", action="store_true",
+                                help="Report literal glossary alternatives in managed prose.")
     docs = commands.add_parser("docs", parents=[common])
     docs.add_subparsers(dest="operation", required=True).add_parser("build", parents=[common])
     args = parser.parse_args(argv)
@@ -76,11 +78,11 @@ def arguments(argv):
     return args
 
 
-def index(project, *, baseline_ids=None):
+def index(project, *, baseline_ids=None, check_terms=False):
     return validate(project.root, project.sources(), baseline_ids=baseline_ids,
                     book_root=project.book_root,
                     retirement_directory=project.paths["retired"], section_redirects=project.section_redirects,
-                    diagnostic_locale=project.diagnostic_locale)
+                    diagnostic_locale=project.diagnostic_locale, check_terms=check_terms)
 
 
 def read_baseline(project, supplied, registry):
@@ -196,7 +198,7 @@ def verify(project, report, args, registry):
     if not project.sources():
         raise ConfigurationError("No managed documents matched the configured scope.")
     baseline_ids, baseline = read_baseline(project, args.baseline, registry)
-    result = index(project, baseline_ids=baseline_ids)
+    result = index(project, baseline_ids=baseline_ids, check_terms=args.check_terms)
     documents = {
         "valid": result.valid,
         "counts": {"definitions": len(result.definitions), "references": len(result.references),
@@ -204,6 +206,8 @@ def verify(project, report, args, registry):
         "deletion_checked": result.deletion_checked}
     if baseline is not None:
         documents["baseline"] = baseline
+    if args.check_terms:
+        documents["terminology_checked"] = True
     report["outputs"]["documents"] = documents
     report["diagnostics"] = [asdict(d) for d in result.diagnostics]
     report["status"] = "passed" if result.valid else "failed"

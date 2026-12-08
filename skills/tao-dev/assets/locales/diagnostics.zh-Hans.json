@@ -128,6 +128,8 @@
   "Controlled terms belong in the glossary terms section.": "受控术语必须位于 glossary 文档的 terms 章节。",
   "Define a preferred term only once per scope.": "同一范围内只能定义一次相同的首选术语。",
   "Term options must be known, distinct and nonempty.": "术语选项必须受支持、无重复且非空。",
+  "Glossary prefers {arg0} to {arg1}.": "术语表建议用「{arg0}」代替「{arg1}」。",
+  "Use the preferred term if it matches the intended meaning.": "如果含义一致，请使用首选术语。",
   "Generated search data names no stemmer.": "生成的搜索数据未声明 stemmer。",
   "Generated search data assigns the undefined stemmer {arg0}; the book would publish with search disabled.": "生成的搜索数据引用了未定义的 stemmer {arg0}；这样发布的书籍搜索会静默失效。",
   "Unlinked ID in prose: {arg0}.": "正文 ID 未链接：{arg0}。",

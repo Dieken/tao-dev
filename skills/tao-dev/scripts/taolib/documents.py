@@ -6,7 +6,7 @@ examples and quoted directives cannot register formal definitions.
 
 import json
 import re
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import date
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -15,7 +15,7 @@ import yaml
 from markdown_it import MarkdownIt
 
 from .model import Definition, Diagnostic, Document, Reference, Result
-from . import relationships, glossary
+from . import glossary, relationships, terminology
 from tao_messages import diagnostic, Message
 
 
@@ -58,7 +58,7 @@ def valid_date(value):
 
 
 class Validator:
-    def __init__(self, root):
+    def __init__(self, root, *, check_terms=False):
         self.root = Path(root).resolve()
         self.registry = json.loads((ASSETS / "document-profiles.json").read_text(encoding="utf-8"))
         self.bare_id = re.compile(r"(?<![A-Za-z0-9_])" + self.registry["id"]["pattern"].removeprefix("^").removesuffix("$") + r"(?![A-Za-z0-9_])")
@@ -66,6 +66,7 @@ class Validator:
         self.md = parser()
         self.file_links = []
         self.deleted_paths = set()
+        self.prose = defaultdict(list) if check_terms else None
 
     def error(self, rule, path, line, message, **kwargs):
         self.result.diagnostics.append(Diagnostic(
@@ -190,7 +191,9 @@ class Validator:
         if set(found) != set(expected) or len(found) != len(set(found)):
             self.error("TAO-ENTITY-001", path, offset + 1, Message('Expected fields {arg0}; found {arg1}.', expected, found))
 
-    def inline(self, tokens, path, offset):
+    def inline(self, tokens, path, offset, *, check_prose=True):
+        if check_prose and self.prose is not None:
+            self.prose[path].extend(terminology.prose_blocks(tokens, offset))
         for token in tokens:
             if token.type != "inline":
                 continue
@@ -445,9 +448,9 @@ class Validator:
                     stack.extend((target, False) for target in reversed(graph.get(node, [])))
 
 
-def validate(root, paths, *, baseline_ids=None, book_root=None, retirement_directory="docs/retired", overrides=None, section_redirects=None, diagnostic_locale=None):
+def validate(root, paths, *, baseline_ids=None, book_root=None, retirement_directory="docs/retired", overrides=None, section_redirects=None, diagnostic_locale=None, check_terms=False):
     """Validate explicit managed sources. Historical deletion needs a baseline."""
-    validator = Validator(root)
+    validator = Validator(root, check_terms=check_terms)
     overrides = overrides or {}
     validator.deleted_paths = {name for name, content in overrides.items() if content is None}
     for path in sorted(set(Path(p) for p in paths)):
@@ -474,6 +477,8 @@ def validate(root, paths, *, baseline_ids=None, book_root=None, retirement_direc
         validator.result.deletion_checked = True
         for identity in sorted(set(baseline_ids) - validator.result.definitions.keys()):
             validator.error("TAO-ID-003", ".", 1, Message('Baseline ID removed without retirement: {arg0}.', identity))
+    if validator.prose is not None:
+        terminology.check(validator.result, validator.prose)
     for item in validator.result.diagnostics:
         document = validator.result.documents.get(item.path)
         locale = diagnostic_locale or (document.metadata.get('locale') if document else None)
