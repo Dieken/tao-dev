@@ -4,7 +4,6 @@ from test_cli import run
 from test_documents import DOC, REQ, UC, spec
 from test_glossary import glossary
 
-
 RULE = 'TAO-TERM-001'
 
 
@@ -87,3 +86,47 @@ def test_optional_terms_preserve_invalid_document_diagnostics(tmp_path):
     report = json.loads(result.stdout)
     assert report['status'] == 'failed'
     assert any('locale' in d['message'] and d['severity'] == 'error' for d in report['diagnostics'])
+
+
+def test_preferred_phrases_protect_only_their_own_occurrences(tmp_path):
+    docs = tmp_path / 'docs'
+    docs.mkdir()
+    prose = [
+        '请保存构建制品清单和项目任务列表。',
+        '请保存构建制品清单和制品。',
+        '请列出任务。',
+        'Read the final review report and open the draft summary.',
+        'Read the final review report before requesting a review.',
+        'Review the summary.',
+    ]
+    source = spec().replace('保留已有文件。', '\n'.join(prose))
+    terms = (block('构建制品清单', ['制品']) + block('项目任务', ['任务'])
+             + block('任务列表', ['列表']) + block('final review report', ['review'])
+             + block('draft summary', ['summary']))
+    (docs / 'spec.md').write_text(source, encoding='utf-8')
+    (docs / 'terms.md').write_text(glossary(terms).replace(DOC, DOC[:-1] + '4')
+                                  .replace('locale: en', 'locale: zh-Hans'), encoding='utf-8')
+    checked = run(tmp_path, 'verify', '--check-terms')
+    assert checked.returncode == 0, checked.stderr
+    lines = [d['line'] for d in json.loads(checked.stdout)['diagnostics'] if d['rule_id'] == RULE]
+    assert sorted(lines) == sorted(source.splitlines().index(prose[i]) + 1 for i in (1, 2, 4, 5, 5))
+
+
+def test_latin_word_boundaries_distinguish_inflection_from_adjacent_han(tmp_path):
+    docs = tmp_path / 'docs'
+    docs.mkdir()
+    prose = [
+        'Keep the résumés, prérésumé and drafts.',
+        '请提交RÉSUMÉ和附件。',
+        '每个draft均需审阅。',
+        '请勿改动draft_id或mydraft。',
+    ]
+    source = spec().replace('保留已有文件。', '\n'.join(prose))
+    terms = block('简历', ['résumé']) + block('草稿', ['draft'])
+    (docs / 'spec.md').write_text(source, encoding='utf-8')
+    (docs / 'terms.md').write_text(glossary(terms).replace(DOC, DOC[:-1] + '4')
+                                  .replace('locale: en', 'locale: zh-Hans'), encoding='utf-8')
+    checked = run(tmp_path, 'verify', '--check-terms')
+    assert checked.returncode == 0, checked.stderr
+    lines = [d['line'] for d in json.loads(checked.stdout)['diagnostics'] if d['rule_id'] == RULE]
+    assert sorted(lines) == [source.splitlines().index(prose[i]) + 1 for i in (1, 2)]

@@ -6,7 +6,6 @@ from tao_messages import Message
 
 from .model import Diagnostic
 
-
 RULE = 'TAO-TERM-001'
 
 
@@ -43,16 +42,32 @@ def prose_blocks(tokens, offset):
                 yield line if mapped else start, part.content
 
 
+# Han characters can touch either another Han phrase or a Latin word in prose.
+_HAN = ('\u3007\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff'
+        '\U00020000-\U0002ee5f\U0002f800-\U0002fa1f\U00030000-\U0003347f')
+_WORD_CHAR = rf'[^\W{_HAN}]'
+
+
+def _alternatives(words):
+    patterns = []
+    for word in sorted(words, key=lambda word: (-len(word), word)):
+        start = rf'(?<!{_WORD_CHAR})' if re.fullmatch(_WORD_CHAR, word[0]) else ''
+        end = rf'(?!{_WORD_CHAR})' if re.fullmatch(_WORD_CHAR, word[-1]) else ''
+        patterns.append(start + re.escape(word) + end)
+    return '|'.join(patterns)
+
+
 def matchers(documents):
     candidates = defaultdict(lambda: defaultdict(dict))
     excluded = defaultdict(set)
+    preferred_words = defaultdict(set)
     for doc in documents:
         locale = (doc.metadata.get('locale') or '').casefold()
         if not locale:
             continue
         for term in doc.terms:
             preferred = term['preferred']
-            excluded[locale].add(preferred.casefold())
+            preferred_words[locale].add(preferred.casefold())
             for avoid in term['avoid']:
                 key = avoid.strip().casefold()
                 if 'scope' in term:
@@ -61,16 +76,14 @@ def matchers(documents):
                     candidates[locale][key].setdefault(preferred, (doc.path, term['line']))
     for locale, words in candidates.items():
         unique = {word: next(iter(targets.items())) for word, targets in words.items()
-                  if len(targets) == 1 and word not in excluded[locale]}
+                  if len(targets) == 1 and word not in excluded[locale] and word not in preferred_words[locale]}
         if unique:
-            alternatives = []
-            for word in sorted(unique, key=lambda word: (-len(word), word)):
-                # Han phrases need no whitespace. Keep boundaries for Latin
-                # words, including those used in a Chinese glossary.
-                start = r'(?<!\w)' if word[0].isascii() and word[0].isalnum() else ''
-                end = r'(?!\w)' if word[-1].isascii() and word[-1].isalnum() else ''
-                alternatives.append(start + re.escape(word) + end)
-            yield locale, (re.compile('|'.join(alternatives)), unique)
+            avoided = re.compile(_alternatives(unique))
+            protected = [word for word in preferred_words[locale] if avoided.search(word)]
+            # Look ahead so overlapping preferred phrases both protect their full span.
+            enclosing = re.compile(f'(?=({_alternatives(protected)}))') if protected else None
+            yield locale, (avoided, enclosing, unique)
+
 
 def check(result, blocks_by_path):
     rules = dict(matchers(result.documents.values()))
@@ -78,10 +91,21 @@ def check(result, blocks_by_path):
         locale = (result.documents[path].metadata.get('locale') or '').casefold()
         if locale not in rules:
             continue
-        pattern, terms = rules[locale]
+        pattern, enclosing, terms = rules[locale]
         reported = set()
         for line, text in blocks:
-            for match in pattern.finditer(text.casefold()):
+            text = text.casefold()
+            spans = span = None
+            protected_end = 0
+            for match in pattern.finditer(text):
+                if enclosing and spans is None:
+                    spans = enclosing.finditer(text)
+                    span = next(spans, None)
+                while span is not None and span.start() <= match.start():
+                    protected_end = max(protected_end, span.end(1))
+                    span = next(spans, None)
+                if match.end() <= protected_end:
+                    continue
                 word = match[0]
                 if (line, word) in reported:
                     continue
