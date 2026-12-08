@@ -34,9 +34,9 @@
 
 先检查能稳定计数的上限，如操作次数、传输字节数、并发数和批次大小。比较性能时，固定输入、输出要求、错误率的计算方式、并发数和运行环境，区分冷启动与预热后的结果。事先约定测几次、用哪个统计值、允许多大波动。不能少处理数据、吞掉错误或改变行为来换速度。超时、样本太少或波动过大都不能算通过；容易波动的指标要在稳定环境中测。阈值由项目决定，不套用统一的延迟或内存数字。
 
-**验收示例：** 导出 10,000 行，逐行核对内容与顺序；每批最多返回 1,000 行，非空读取最多 10 次。接口若用空结果判断结束，允许一次结束空读。这些检查不能证明峰值内存达标。
+**验收示例：** 用项目的导出器导出 10,000 行，核对内容和顺序，并检查每批是否最多返回 1,000 行、非空读取是否不超过 10 次。一次读完虽然调用最少，仍违反单批上限。接口若用空结果判断结束，允许最后一次空读。这些检查不能证明峰值内存达标。
 
-**Acceptance example:** Check the content and order of all 10,000 exported rows. Each read may return at most 1,000 rows, with at most 10 nonempty reads. Allow one final empty read if the interface uses it to detect the end. These checks do not establish a peak memory bound.
+**Acceptance example:** Export 10,000 rows with the project's exporter. Check the content and order, a limit of 1,000 rows per read, and a limit of 10 nonempty reads. A single read minimizes calls but exceeds the batch limit. Allow one final empty read if it signals the end. These checks do not establish a peak memory bound.
 
 ## 检查越靠前，范围越小
 
@@ -47,5 +47,3 @@
 启用合并限制前，用项目 CI 实际执行的命令试三种情况：合规、已知违规、工具无法完成检查。确认合规的能过，违规或检查失败的不能过。用退出码或结构化结果判定，不能拿一份报告当通过证明。如果检查失败时仍会放行，先修检查命令。
 
 下面是可在隔离目录运行的最小示例。`test -f branch.py && ruff check --isolated --select C901 --config 'lint.mccabe.max-complexity = 1' branch.py`：函数只含 `return x` 时通过；改成有 `if x:` 分支的函数则违规；文件缺失时由前置检查阻断，因为 Ruff 某些版本只警告并返回 0。数值 1 只为演示。
-
-完整的[读取预算示例](read_budget.py)可单独运行。在本页所在目录执行 `python read_budget.py 1000`：输出正确、每批 1,000 行、非空读取 10 次，退出码为 0。改传 `500`，读取 20 次；改传 `10000`，一次返回 10,000 行。两者的输出都正确，但分别违反不同上限，退出码均为 1。传 `0` 时输入无效，无法执行检查，退出码为 2。
